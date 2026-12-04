@@ -1,19 +1,23 @@
-import { createServer } from "node:http";
+import express from "express";
+import cors from "cors";
+import { env } from "./env";
+import { projectsRouter } from "./routes/projects";
+import { bot } from "./bot";
+import "./admin";
 
-import { listUsers } from "./prisma/users";
+const app = express();
+app.use(cors({ 
+  origin: env.CLIENT_ORIGIN,
+  credentials: true 
+}));
+app.use(express.json({ limit: "100kb" }));
 
-const port = Number(process.env.PORT ?? 3000);
+app.get("/", (_req, res) => res.json({ message: 'server is running' }));
+app.get("/health", (_req, res) => res.json({ ok: true }));
+app.use("/projects", projectsRouter);
 
-createServer(async (_request, response) => {
-  try {
-    const users = await listUsers();
-    response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ users }));
-  } catch (error) {
-    console.error("Failed to query users:", error);
-    response.writeHead(500, { "content-type": "application/json" });
-    response.end(JSON.stringify({ error: "Could not query users yet." }));
-  }
-}).listen(port, "0.0.0.0", () => {
-  console.log(`Server running at http://localhost:${port}`);
+app.listen(env.PORT, () => {
+  console.log(`API on :${env.PORT}`)
 });
+
+bot.start({ onStart: (me) => console.log(`Bot @${me.username} running`) });

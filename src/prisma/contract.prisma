@@ -1,21 +1,35 @@
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model Project {
+  id            Uuid          @id @onCreate(uuid())
+  createdAt     DateTime      @default(now())
+  name          Varchar(120)
+  tagline       Varchar(160)
+  description   String?
+  category      Varchar(20)
+  logoUrl       Varchar(500)?
+  telegramUrl   Varchar(255)
+  websiteUrl    Varchar(255)?
+  exchangeName  Varchar(60)?
+  listingDate   DateTime?
+  isApproved    Boolean       @default(false)
+  isFeatured    Boolean       @default(false)
+  featuredUntil DateTime?
+  txHash        Varchar(128)? @unique
+  submitterTgId String?
+
+  @@map("project")
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+model ExchangePair {
+  id          Uuid         @id @onCreate(uuid())
+  exchange    Varchar(30)
+  symbol      Varchar(40)
+  baseCoin    Varchar(30)
+  quoteCoin   Varchar(30)
+  firstSeenAt DateTime     @default(now())
+  reviewed    Boolean      @default(false)
+
+  @@unique([exchange, symbol])
+  @@map("exchange_pair")
 }
