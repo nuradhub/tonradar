@@ -1,5 +1,4 @@
 // use prisma-8
-
 model Project {
   id            Uuid          @id @onCreate(uuid())
   createdAt     DateTime      @default(now())
@@ -17,20 +16,35 @@ model Project {
   featuredUntil DateTime?
   txHash        Varchar(128)? @unique
   submitterTgId String?
+  isVerified    Boolean       @default(false)
+  isFlagged     Boolean       @default(false)
+  flagNote      Varchar(300)?
+  reportCount   Int           @default(0)
 
   @@map("project")
 }
 
 model ExchangePair {
-  id          Uuid         @id @onCreate(uuid())
+  id          Uuid        @id @onCreate(uuid())
   exchange    Varchar(30)
   symbol      Varchar(40)
   baseCoin    Varchar(30)
   quoteCoin   Varchar(30)
-  firstSeenAt DateTime     @default(now())
-  isNewCoin   Boolean      @default(false)
-  reviewed    Boolean      @default(false)
+  firstSeenAt DateTime    @default(now())
+  isNewCoin   Boolean     @default(false)
+  reviewed    Boolean     @default(false)
 
   @@unique([exchange, symbol])
   @@map("exchange_pair")
+}
+
+model Report {
+  id           Uuid        @id @onCreate(uuid())
+  projectId    Uuid
+  reporterTgId String
+  reason       Varchar(20)
+  createdAt    DateTime    @default(now())
+
+  @@unique([projectId, reporterTgId])
+  @@map("report")
 }

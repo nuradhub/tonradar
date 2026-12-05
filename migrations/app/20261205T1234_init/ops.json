@@ -1,0 +1,369 @@
+[
+  {
+    "id": "table.report",
+    "label": "Create table \"report\"",
+    "summary": "Creates table \"report\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"report\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"report\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"report\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"report\"",
+        "sql": "CREATE TABLE \"public\".\"report\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"projectId\" uuid NOT NULL,\n  \"reason\" character varying(20) NOT NULL,\n  \"reporterTgId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"report\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"report\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"report\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.flagNote",
+    "label": "Add column \"flagNote\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "flagNote",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"flagNote\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "flagNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"flagNote\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"flagNote\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"flagNote\" character varying(300)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"flagNote\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "flagNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"flagNote\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"flagNote\" has type \"character varying(300)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "flagNote",
+          "character varying(300)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.isFlagged",
+    "label": "Add column \"isFlagged\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isFlagged",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isFlagged\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isFlagged"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"isFlagged\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isFlagged\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"isFlagged\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isFlagged\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isFlagged"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"isFlagged\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"isFlagged\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isFlagged",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"isFlagged\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isFlagged",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.isVerified",
+    "label": "Add column \"isVerified\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isVerified",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isVerified\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isVerified"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"isVerified\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isVerified\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"isVerified\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isVerified\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isVerified"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"isVerified\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"isVerified\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isVerified",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"isVerified\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "isVerified",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.reportCount",
+    "label": "Add column \"reportCount\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reportCount",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reportCount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "reportCount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reportCount\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reportCount\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"reportCount\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reportCount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "reportCount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reportCount\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"reportCount\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "reportCount",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"reportCount\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "reportCount",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.report.report_projectId_reporterTgId_key",
+    "label": "Add unique constraint on \"report\" (projectId, reporterTgId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "report_projectId_reporterTgId_key",
+        "table": "report"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"report_projectId_reporterTgId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "report_projectId_reporterTgId_key",
+          "public",
+          "\"public\".\"report\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"report_projectId_reporterTgId_key\" on \"report\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"report_projectId_reporterTgId_key\"",
+        "sql": "ALTER TABLE \"public\".\"report\" ADD CONSTRAINT \"report_projectId_reporterTgId_key\" UNIQUE (\"projectId\", \"reporterTgId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"report_projectId_reporterTgId_key\" exists on (projectId, reporterTgId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "report_projectId_reporterTgId_key",
+          "public",
+          "\"public\".\"report\"",
+          "u",
+          "[\"projectId\",\"reporterTgId\"]"
+        ]
+      }
+    ]
+  }
+]

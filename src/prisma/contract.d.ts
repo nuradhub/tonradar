@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0aaaa9ad533e48d2725c8a32f91a65cb3761d1a449b05bc7297f2cfa4e63e172'>;
+  StorageHashBase<'6f2a53b90589478505fc1f9eb9656695caf78c04e7c36c1337f768e38af390b5'>;
 export type ExecutionHash =
-  ExecutionHashBase<'735766be7115ef4295d18d3908172311c3d9eb203959e59546d9e92f11007a04'>;
+  ExecutionHashBase<'5f18591375046c94bd75d702e2a0a124d8a77bd01605be5fc2dc0dfb42324071'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -321,17 +321,29 @@ export namespace Models {
     description: FieldOutputTypes['public']['Project']['description'];
     exchangeName: FieldOutputTypes['public']['Project']['exchangeName'];
     featuredUntil: FieldOutputTypes['public']['Project']['featuredUntil'];
+    flagNote: FieldOutputTypes['public']['Project']['flagNote'];
     id: FieldOutputTypes['public']['Project']['id'];
     isApproved: FieldOutputTypes['public']['Project']['isApproved'];
     isFeatured: FieldOutputTypes['public']['Project']['isFeatured'];
+    isFlagged: FieldOutputTypes['public']['Project']['isFlagged'];
+    isVerified: FieldOutputTypes['public']['Project']['isVerified'];
     listingDate: FieldOutputTypes['public']['Project']['listingDate'];
     logoUrl: FieldOutputTypes['public']['Project']['logoUrl'];
     name: FieldOutputTypes['public']['Project']['name'];
+    reportCount: FieldOutputTypes['public']['Project']['reportCount'];
     submitterTgId: FieldOutputTypes['public']['Project']['submitterTgId'];
     tagline: FieldOutputTypes['public']['Project']['tagline'];
     telegramUrl: FieldOutputTypes['public']['Project']['telegramUrl'];
     txHash: FieldOutputTypes['public']['Project']['txHash'];
     websiteUrl: FieldOutputTypes['public']['Project']['websiteUrl'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_Report = {
+    createdAt: FieldOutputTypes['public']['Report']['createdAt'];
+    id: FieldOutputTypes['public']['Report']['id'];
+    projectId: FieldOutputTypes['public']['Report']['projectId'];
+    reason: FieldOutputTypes['public']['Report']['reason'];
+    reporterTgId: FieldOutputTypes['public']['Report']['reporterTgId'];
     readonly [RelationKeys]?: never;
   };
 }
@@ -340,6 +352,7 @@ export declare const models: {
   public: {
     ExchangePair: Models.public_ExchangePair;
     Project: Models.public_Project;
+    Report: Models.public_Report;
   };
 };
 
@@ -468,6 +481,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly flagNote: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 300 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -485,6 +505,26 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly isFeatured: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly isFlagged: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly isVerified: {
                   readonly dataType: 'pg/bool';
                   readonly codecId: 'pg/bool@1';
                   readonly nullable: false;
@@ -513,6 +553,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sql/varchar@1';
                   readonly nullable: false;
                   readonly typeParams: { readonly length: 120 };
+                  readonly many: false;
+                };
+                readonly reportCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly submitterTgId: {
@@ -555,6 +605,47 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly report: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly projectId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 20 };
+                  readonly many: false;
+                };
+                readonly reporterTgId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['projectId', 'reporterTgId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
           };
         };
       };
@@ -571,6 +662,7 @@ type ContractBase = Omit<
       readonly model: 'ExchangePair';
     };
     readonly project: { readonly namespace: 'public' & NamespaceId; readonly model: 'Project' };
+    readonly report: { readonly namespace: 'public' & NamespaceId; readonly model: 'Report' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -685,6 +777,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly flagNote: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 300 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -694,6 +794,14 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly isFeatured: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly isFlagged: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly isVerified: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
@@ -720,6 +828,10 @@ type ContractBase = Omit<
                   readonly codecId: 'sql/varchar@1';
                   readonly typeParams: { readonly length: 120 };
                 };
+              };
+              readonly reportCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly submitterTgId: {
                 readonly nullable: true;
@@ -768,17 +880,65 @@ type ContractBase = Omit<
                 readonly description: { readonly column: 'description' };
                 readonly exchangeName: { readonly column: 'exchangeName' };
                 readonly featuredUntil: { readonly column: 'featuredUntil' };
+                readonly flagNote: { readonly column: 'flagNote' };
                 readonly id: { readonly column: 'id' };
                 readonly isApproved: { readonly column: 'isApproved' };
                 readonly isFeatured: { readonly column: 'isFeatured' };
+                readonly isFlagged: { readonly column: 'isFlagged' };
+                readonly isVerified: { readonly column: 'isVerified' };
                 readonly listingDate: { readonly column: 'listingDate' };
                 readonly logoUrl: { readonly column: 'logoUrl' };
                 readonly name: { readonly column: 'name' };
+                readonly reportCount: { readonly column: 'reportCount' };
                 readonly submitterTgId: { readonly column: 'submitterTgId' };
                 readonly tagline: { readonly column: 'tagline' };
                 readonly telegramUrl: { readonly column: 'telegramUrl' };
                 readonly txHash: { readonly column: 'txHash' };
                 readonly websiteUrl: { readonly column: 'websiteUrl' };
+              };
+            };
+          };
+          readonly Report: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly projectId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 20 };
+                };
+              };
+              readonly reporterTgId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'report';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly projectId: { readonly column: 'projectId' };
+                readonly reason: { readonly column: 'reason' };
+                readonly reporterTgId: { readonly column: 'reporterTgId' };
               };
             };
           };
@@ -834,6 +994,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'project';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'report';
             readonly field: 'id';
             readonly namespace: 'public';
           };

@@ -4,13 +4,15 @@ import { db } from "../prisma/db";
 import { telegramAuth } from "../middleware/telegramAuth";
 import { bot } from "../bot";
 import { env } from "../env";
+import { reportProject } from "../services/reports";
 
 export const projectsRouter = Router();
 
 projectsRouter.get("/", async (req, res) => {
   const category = typeof req.query.category === "string" ? req.query.category : undefined;
+  const flagged = req.query.flagged === "true";
 
-  let query = db.orm.public.Project.where({ isApproved: true });
+  let query = db.orm.public.Project.where({ isApproved: true }).where({ isFlagged: flagged });
   if (category) query = query.where({ category });
 
   const projects = await query.all();
@@ -64,4 +66,22 @@ projectsRouter.post("/", telegramAuth, async (req, res) => {
   }
 
   res.status(201).json({ id: project.id });
+});
+
+const reportSchema = z.object({
+  reason: z.enum(["scam", "fake", "phishing", "other"]),
+});
+
+projectsRouter.post("/:id/report", telegramAuth, async (req, res) => {
+  const id = z.string().uuid().safeParse(req.params.id);
+  const body = reportSchema.safeParse(req.body);
+  if (!id.success || !body.success) return res.status(400).json({ error: "Invalid report." });
+
+  const result = await reportProject(id.data, String(res.locals.tgUser.id), body.data.reason);
+  if (!result.ok) {
+    const status = result.reason === "already_reported" ? 409 : 404;
+    const error = result.reason === "already_reported" ? "You already reported this project." : "Project not found.";
+    return res.status(status).json({ error });
+  }
+  res.status(201).json({ ok: true });
 });

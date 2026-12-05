@@ -11,6 +11,10 @@
     "project": {
       "model": "Project",
       "namespace": "public"
+    },
+    "report": {
+      "model": "Report",
+      "namespace": "public"
     }
   },
   "domain": {
@@ -172,6 +176,16 @@
                   }
                 }
               },
+              "flagNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 300
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -187,6 +201,20 @@
                 }
               },
               "isFeatured": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "isFlagged": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "isVerified": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
@@ -221,6 +249,13 @@
                   "typeParams": {
                     "length": 120
                   }
+                }
+              },
+              "reportCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               },
               "submitterTgId": {
@@ -289,6 +324,9 @@
                 "featuredUntil": {
                   "column": "featuredUntil"
                 },
+                "flagNote": {
+                  "column": "flagNote"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -298,6 +336,12 @@
                 "isFeatured": {
                   "column": "isFeatured"
                 },
+                "isFlagged": {
+                  "column": "isFlagged"
+                },
+                "isVerified": {
+                  "column": "isVerified"
+                },
                 "listingDate": {
                   "column": "listingDate"
                 },
@@ -306,6 +350,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "reportCount": {
+                  "column": "reportCount"
                 },
                 "submitterTgId": {
                   "column": "submitterTgId"
@@ -325,6 +372,73 @@
               },
               "namespaceId": "public",
               "table": "project"
+            }
+          },
+          "Report": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
+              "reporterTgId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "projectId": {
+                  "column": "projectId"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "reporterTgId": {
+                  "column": "reporterTgId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "report"
             }
           }
         }
@@ -465,6 +579,14 @@
                     "precision": 3
                   }
                 },
+                "flagNote": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 300
+                  }
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -480,6 +602,24 @@
                   "nullable": false
                 },
                 "isFeatured": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "isFlagged": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "isVerified": {
                   "codecId": "pg/bool@1",
                   "dataType": "pg/bool",
                   "default": {
@@ -511,6 +651,15 @@
                   "typeParams": {
                     "length": 120
                   }
+                },
+                "reportCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
                 },
                 "submitterTgId": {
                   "codecId": "pg/text@1",
@@ -564,6 +713,60 @@
                   ]
                 }
               ]
+            },
+            "report": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "projectId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
+                "reporterTgId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "projectId",
+                    "reporterTgId"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -571,10 +774,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0aaaa9ad533e48d2725c8a32f91a65cb3761d1a449b05bc7297f2cfa4e63e172"
+    "storageHash": "6f2a53b90589478505fc1f9eb9656695caf78c04e7c36c1337f768e38af390b5"
   },
   "execution": {
-    "executionHash": "735766be7115ef4295d18d3908172311c3d9eb203959e59546d9e92f11007a04",
+    "executionHash": "5f18591375046c94bd75d702e2a0a124d8a77bd01605be5fc2dc0dfb42324071",
     "mutations": {
       "defaults": [
         {
@@ -595,6 +798,17 @@
           },
           "ref": {
             "entry": "project",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "report",
             "field": "id",
             "namespace": "public"
           }
