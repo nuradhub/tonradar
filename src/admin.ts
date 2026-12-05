@@ -54,6 +54,12 @@ bot.command("newpairs", async (ctx) => {
   );
 });
 
+bot.command("pairs", async (ctx) => {
+  if (!isAdmin(ctx.from?.id)) return;
+  const n = (await db.orm.public.ExchangePair.where({ exchange: "bybit" }).all()).length;
+  await ctx.reply(`Bybit pairs saved: ${n}`);
+});
+
 bot.command("dismiss", async (ctx) => {
   if (!isAdmin(ctx.from?.id)) return;
   const id = (ctx.match ?? "").trim();
