@@ -38,6 +38,7 @@ const submitSchema = z.object({
   category: z.enum(["airdrop", "listing", "game", "defi"]),
   telegramUrl: z.string().url().regex(/^https:\/\/t\.me\//, "Must be a t.me link"),
   websiteUrl: z.string().url().optional(),
+  listingDate: z.string().datetime().optional(),
 });
 
 projectsRouter.post("/", telegramAuth, async (req, res) => {
@@ -57,8 +58,21 @@ projectsRouter.post("/", telegramAuth, async (req, res) => {
     return res.status(429).json({ error: "You already have 3 projects awaiting review." });
   }
 
+  // The date only makes sense for upcoming listings, and must be a believable one.
+  const { listingDate: listingDateRaw, ...data } = parsed.data;
+  let listingDate: Date | undefined;
+  if (listingDateRaw && data.category === "listing") {
+    const t = new Date(listingDateRaw).getTime();
+    const day = 86_400_000;
+    if (t < Date.now() - 2 * day || t > Date.now() + 366 * day) {
+      return res.status(400).json({ error: "Listing date must be within the next year." });
+    }
+    listingDate = new Date(t);
+  }
+
   const project = await db.orm.public.Project.create({
-    ...parsed.data,
+    ...data,
+    ...(listingDate ? { listingDate } : {}),
     submitterTgId: tgId,
   });
 
