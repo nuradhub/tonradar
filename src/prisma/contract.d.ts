@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ffb96427ce5f6167348580d67bb1540d1eb0344bed5a5b445a90457d85a772a5'>;
+  StorageHashBase<'0aaaa9ad533e48d2725c8a32f91a65cb3761d1a449b05bc7297f2cfa4e63e172'>;
 export type ExecutionHash =
   ExecutionHashBase<'735766be7115ef4295d18d3908172311c3d9eb203959e59546d9e92f11007a04'>;
 export type ProfileHash =
@@ -309,6 +309,7 @@ export namespace Models {
     exchange: FieldOutputTypes['public']['ExchangePair']['exchange'];
     firstSeenAt: FieldOutputTypes['public']['ExchangePair']['firstSeenAt'];
     id: FieldOutputTypes['public']['ExchangePair']['id'];
+    isNewCoin: FieldOutputTypes['public']['ExchangePair']['isNewCoin'];
     quoteCoin: FieldOutputTypes['public']['ExchangePair']['quoteCoin'];
     reviewed: FieldOutputTypes['public']['ExchangePair']['reviewed'];
     symbol: FieldOutputTypes['public']['ExchangePair']['symbol'];
@@ -388,6 +389,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isNewCoin: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly quoteCoin: {
@@ -595,6 +606,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly isNewCoin: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly quoteCoin: {
                 readonly nullable: false;
                 readonly type: {
@@ -625,6 +640,7 @@ type ContractBase = Omit<
                 readonly exchange: { readonly column: 'exchange' };
                 readonly firstSeenAt: { readonly column: 'firstSeenAt' };
                 readonly id: { readonly column: 'id' };
+                readonly isNewCoin: { readonly column: 'isNewCoin' };
                 readonly quoteCoin: { readonly column: 'quoteCoin' };
                 readonly reviewed: { readonly column: 'reviewed' };
                 readonly symbol: { readonly column: 'symbol' };

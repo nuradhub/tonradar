@@ -28,6 +28,7 @@ model ExchangePair {
   baseCoin    Varchar(30)
   quoteCoin   Varchar(30)
   firstSeenAt DateTime     @default(now())
+  isNewCoin   Boolean      @default(false)
   reviewed    Boolean      @default(false)
 
   @@unique([exchange, symbol])

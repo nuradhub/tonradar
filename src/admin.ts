@@ -38,3 +38,14 @@ bot.command("reject", async (ctx) => {
   const result = await rejectProject(id);
   await ctx.reply(result.ok ? "🗑️ Rejected and deleted." : `Not rejected: ${result.reason}`);
 });
+
+bot.command("newpairs", async (ctx) => {
+  if (!isAdmin(ctx.from?.id)) return;
+
+  const rows = (
+    await db.orm.public.ExchangePair.where({ isNewCoin: true }).where({ reviewed: false }).all()
+  ).slice(0, 10);
+
+  if (rows.length === 0) return ctx.reply("No new coins waiting.");
+  await ctx.reply(rows.map((r) => `${r.baseCoin} — ${r.symbol} on ${r.exchange}`).join("\n"));
+});

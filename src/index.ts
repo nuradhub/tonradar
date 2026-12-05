@@ -4,6 +4,7 @@ import { env } from "./env";
 import { projectsRouter } from "./routes/projects";
 import { bot } from "./bot";
 import "./admin";
+import { startDetector } from "./detector";
 
 const app = express();
 app.use(cors({ 
@@ -21,3 +22,4 @@ app.listen(env.PORT, () => {
 });
 
 bot.start({ onStart: (me) => console.log(`Bot @${me.username} running`) });
+if (env.DETECTOR_ENABLED === "true") startDetector();

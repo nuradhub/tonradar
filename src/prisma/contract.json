@@ -56,6 +56,13 @@
                   "kind": "scalar"
                 }
               },
+              "isNewCoin": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "quoteCoin": {
                 "nullable": false,
                 "type": {
@@ -98,6 +105,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isNewCoin": {
+                  "column": "isNewCoin"
                 },
                 "quoteCoin": {
                   "column": "quoteCoin"
@@ -361,6 +371,15 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "isNewCoin": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "quoteCoin": {
                   "codecId": "sql/varchar@1",
                   "dataType": "pg/varchar",
@@ -552,7 +571,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ffb96427ce5f6167348580d67bb1540d1eb0344bed5a5b445a90457d85a772a5"
+    "storageHash": "0aaaa9ad533e48d2725c8a32f91a65cb3761d1a449b05bc7297f2cfa4e63e172"
   },
   "execution": {
     "executionHash": "735766be7115ef4295d18d3908172311c3d9eb203959e59546d9e92f11007a04",

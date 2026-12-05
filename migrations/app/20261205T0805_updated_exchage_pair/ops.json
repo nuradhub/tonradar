@@ -1,0 +1,72 @@
+[
+  {
+    "id": "column.public.exchange_pair.isNewCoin",
+    "label": "Add column \"isNewCoin\" to \"exchange_pair\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isNewCoin",
+        "table": "exchange_pair"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isNewCoin\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "exchange_pair",
+          "isNewCoin"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"isNewCoin\" on \"exchange_pair\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isNewCoin\"",
+        "sql": "ALTER TABLE \"public\".\"exchange_pair\" ADD COLUMN \"isNewCoin\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isNewCoin\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "exchange_pair",
+          "isNewCoin"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"isNewCoin\" on \"exchange_pair\""
+        }
+      },
+      {
+        "description": "verify column \"isNewCoin\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "exchange_pair",
+          "isNewCoin",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"isNewCoin\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "exchange_pair",
+          "isNewCoin",
+          "NO"
+        ]
+      }
+    ]
+  }
+]
