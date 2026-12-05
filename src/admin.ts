@@ -205,6 +205,7 @@ bot.command("listpairs", async (ctx) => {
   const slice = coins.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   if (slice.length === 0) return ctx.reply(`Only ${pages} pages.`);
 
+<<<<<<< HEAD
   const lines = slice.map(
     (c) =>
       `<b>${esc(c.pair.baseCoin)}</b> (${esc([...c.exchanges].join(", "))})\n` +
@@ -222,3 +223,12 @@ bot.command("listpairs", async (ctx) => {
     parse_mode: "HTML",
   });
 });
+=======
+  const lines = slice.map((c) => `${c.pair.baseCoin} (${[...c.exchanges].join(", ")})\n/listcoin ${c.pair.id}`);
+  const footer = term
+    ? coins.length > PAGE_SIZE ? "\n\nMore matches exist. Use a longer search word." : ""
+    : page < pages ? `\n\nNext: /listpairs ${page + 1}` : "";
+
+  await ctx.reply(`${coins.length} coins, page ${page}/${pages}\n\n${lines.join("\n\n")}${footer}`);
+});
+>>>>>>> 346384d3245d5acc17d1112b8e974f4d9b7af814
