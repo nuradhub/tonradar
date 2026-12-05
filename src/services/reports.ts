@@ -1,6 +1,7 @@
 import { db } from "../prisma/db";
 import { bot } from "../bot";
 import { env } from "../env";
+import { esc, cmd } from "../lib/html";
 
 const REPORT_ALERT_AT = 3;
 
@@ -18,9 +19,18 @@ export async function reportProject(projectId: string, reporterTgId: string, rea
 
   if (total === REPORT_ALERT_AT) {
     const admins = env.ADMIN_TG_IDS.split(",").map((s) => s.trim()).filter(Boolean);
-    const text = `⚠️ ${project.name} now has ${total} reports.\n${project.telegramUrl}\n\n/flag ${project.id} <note shown to users>`;
+    const text =
+      `⚠️ <b>${esc(project.name)}</b> now has ${total} reports.\n${esc(project.telegramUrl)}\n\n` +
+      `${cmd(`/flag ${project.id} Could not verify team or links`)}\n` +
+      `${cmd(`/verify ${project.id}`)}`;
+
     for (const id of admins) {
-      bot.api.sendMessage(id, text, { link_preview_options: { is_disabled: true } }).catch(console.error);
+      bot.api
+        .sendMessage(id, text, {
+          parse_mode: "HTML",
+          link_preview_options: { is_disabled: true },
+        })
+        .catch(console.error);
     }
   }
 

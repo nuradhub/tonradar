@@ -5,6 +5,7 @@ import { telegramAuth } from "../middleware/telegramAuth";
 import { bot } from "../bot";
 import { env } from "../env";
 import { reportProject } from "../services/reports";
+import { esc, cmd } from "../lib/html";
 
 export const projectsRouter = Router();
 
@@ -55,13 +56,16 @@ projectsRouter.post("/", telegramAuth, async (req, res) => {
 
   // Alert the admins for pending job
   const admins = env.ADMIN_TG_IDS.split(",").map((s) => s.trim()).filter(Boolean);
+  const text =
+    `🆕 New submission: <b>${esc(project.name)}</b> (${esc(project.category)})\n${esc(project.telegramUrl)}\n\n` +
+    `${cmd(`/approve ${project.id}`)}\n${cmd(`/reject ${project.id}`)}`;
+
   for (const adminId of admins) {
     bot.api
-      .sendMessage(
-        adminId,
-        `🆕 New submission: ${project.name} (${project.category})\n${project.telegramUrl}\n\n/approve ${project.id}\n/reject ${project.id}`,
-        { link_preview_options: { is_disabled: true } }
-      )
+      .sendMessage(adminId, text, {
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+      })
       .catch(console.error);
   }
 
