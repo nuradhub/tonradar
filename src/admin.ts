@@ -5,6 +5,7 @@ import { approveProject, rejectProject } from "./services/projects";
 
 const admins = env.ADMIN_TG_IDS.split(",").map((s) => s.trim()).filter(Boolean);
 const isAdmin = (id?: number) => id !== undefined && admins.includes(String(id));
+const PAGE_SIZE = 10;
 
 bot.command("pending", async (ctx) => {
   if (!isAdmin(ctx.from?.id)) return;
@@ -145,4 +146,46 @@ bot.command("unverify", async (ctx) => {
   if (!id) return ctx.reply("Usage: /unverify <id>");
   await db.orm.public.Project.where({ id }).update({ isVerified: false });
   await ctx.reply("Verification removed.");
+});
+
+bot.command("listpairs", async (ctx) => {
+  if (!isAdmin(ctx.from?.id)) return;
+
+  const arg = (ctx.match ?? "").trim();
+  const isPage = /^\d+$/.test(arg);
+  const page = isPage ? Math.max(1, Number(arg)) : 1;
+  const term = isPage ? "" : arg.toLowerCase();
+
+  const pairs = await db.orm.public.ExchangePair.all();
+  const projects = await db.orm.public.Project.all();
+  const listed = new Set(projects.map((p) => p.name.toLowerCase()));
+
+  // one entry per coin, preferring its USDT pair, remembering every exchange it trades on
+  const byCoin = new Map<string, { pair: (typeof pairs)[number]; exchanges: Set<string> }>();
+  for (const p of pairs) {
+    if (listed.has(p.baseCoin.toLowerCase())) continue;
+    if (term && !p.baseCoin.toLowerCase().includes(term)) continue;
+
+    const entry = byCoin.get(p.baseCoin);
+    if (!entry) {
+      byCoin.set(p.baseCoin, { pair: p, exchanges: new Set([p.exchange]) });
+    } else {
+      entry.exchanges.add(p.exchange);
+      if (p.quoteCoin === "USDT" && entry.pair.quoteCoin !== "USDT") entry.pair = p;
+    }
+  }
+
+  const coins = [...byCoin.values()].sort((a, b) => a.pair.baseCoin.localeCompare(b.pair.baseCoin));
+  if (coins.length === 0) return ctx.reply("Nothing found.");
+
+  const pages = Math.ceil(coins.length / PAGE_SIZE);
+  const slice = coins.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  if (slice.length === 0) return ctx.reply(`Only ${pages} pages.`);
+
+  const lines = slice.map((c) => `${c.pair.baseCoin} (${[...c.exchanges].join(", ")})\n/listcoin ${c.pair.id}`);
+  const footer = term
+    ? coins.length > PAGE_SIZE ? "\n\nMore matches exist. Use a longer search word." : ""
+    : page < pages ? `\n\nNext: /listpairs ${page + 1}` : "";
+
+  await ctx.reply(`${coins.length} coins, page ${page}/${pages}\n\n${lines.join("\n\n")}${footer}`);
 });
