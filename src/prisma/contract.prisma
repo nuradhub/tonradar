@@ -20,6 +20,13 @@ model Project {
   isFlagged     Boolean       @default(false)
   flagNote      Varchar(300)?
   reportCount   Int           @default(0)
+  marketExchange  Varchar(20)?
+  marketSymbol    Varchar(40)?
+  marketQuote     Varchar(20)?
+  lastPrice       Varchar(40)?
+  change24h       Varchar(20)?
+  volume24h       Varchar(40)?
+  priceUpdatedAt  DateTime?
 
   @@map("project")
 }

@@ -1,5 +1,5 @@
 import { db } from "../prisma/db";
-import type { PairInfo } from "./bybit";
+import type { PairInfo } from "./exchanges";
 
 export async function scanExchange(exchange: string, fetcher: () => Promise<PairInfo[]>) {
   const current = await fetcher();

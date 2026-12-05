@@ -12,5 +12,8 @@ export const env = z
     MINI_APP_DIRECT_LINK: z.string().default(""),
     DETECTOR_ENABLED: z.enum(["true", "false"]).default("false"),
     BYBIT_BASE_URL: z.string().url().default("https://api.bybit.com"),
+    EXCHANGES: z.string().default("bybit"),
+    BINANCE_BASE_URL: z.string().url().default("https://data-api.binance.vision"),
+    OKX_BASE_URL: z.string().url().default("https://www.okx.com"),
   })
   .parse(process.env);

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6f2a53b90589478505fc1f9eb9656695caf78c04e7c36c1337f768e38af390b5'>;
+  StorageHashBase<'40c769335c4e45ee7534948bc0251dcc0a2e636614ab2b4000a6e1cd68672923'>;
 export type ExecutionHash =
   ExecutionHashBase<'5f18591375046c94bd75d702e2a0a124d8a77bd01605be5fc2dc0dfb42324071'>;
 export type ProfileHash =
@@ -317,6 +317,7 @@ export namespace Models {
   };
   export type public_Project = {
     category: FieldOutputTypes['public']['Project']['category'];
+    change24h: FieldOutputTypes['public']['Project']['change24h'];
     createdAt: FieldOutputTypes['public']['Project']['createdAt'];
     description: FieldOutputTypes['public']['Project']['description'];
     exchangeName: FieldOutputTypes['public']['Project']['exchangeName'];
@@ -327,14 +328,20 @@ export namespace Models {
     isFeatured: FieldOutputTypes['public']['Project']['isFeatured'];
     isFlagged: FieldOutputTypes['public']['Project']['isFlagged'];
     isVerified: FieldOutputTypes['public']['Project']['isVerified'];
+    lastPrice: FieldOutputTypes['public']['Project']['lastPrice'];
     listingDate: FieldOutputTypes['public']['Project']['listingDate'];
     logoUrl: FieldOutputTypes['public']['Project']['logoUrl'];
+    marketExchange: FieldOutputTypes['public']['Project']['marketExchange'];
+    marketQuote: FieldOutputTypes['public']['Project']['marketQuote'];
+    marketSymbol: FieldOutputTypes['public']['Project']['marketSymbol'];
     name: FieldOutputTypes['public']['Project']['name'];
+    priceUpdatedAt: FieldOutputTypes['public']['Project']['priceUpdatedAt'];
     reportCount: FieldOutputTypes['public']['Project']['reportCount'];
     submitterTgId: FieldOutputTypes['public']['Project']['submitterTgId'];
     tagline: FieldOutputTypes['public']['Project']['tagline'];
     telegramUrl: FieldOutputTypes['public']['Project']['telegramUrl'];
     txHash: FieldOutputTypes['public']['Project']['txHash'];
+    volume24h: FieldOutputTypes['public']['Project']['volume24h'];
     websiteUrl: FieldOutputTypes['public']['Project']['websiteUrl'];
     readonly [RelationKeys]?: never;
   };
@@ -453,6 +460,13 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 20 };
                   readonly many: false;
                 };
+                readonly change24h: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 20 };
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -534,6 +548,13 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly lastPrice: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 40 };
+                  readonly many: false;
+                };
                 readonly listingDate: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -548,11 +569,39 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 500 };
                   readonly many: false;
                 };
+                readonly marketExchange: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 20 };
+                  readonly many: false;
+                };
+                readonly marketQuote: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 20 };
+                  readonly many: false;
+                };
+                readonly marketSymbol: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 40 };
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'pg/varchar';
                   readonly codecId: 'sql/varchar@1';
                   readonly nullable: false;
                   readonly typeParams: { readonly length: 120 };
+                  readonly many: false;
+                };
+                readonly priceUpdatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
                 readonly reportCount: {
@@ -590,6 +639,13 @@ type ContractBase = Omit<
                   readonly codecId: 'sql/varchar@1';
                   readonly nullable: true;
                   readonly typeParams: { readonly length: 128 };
+                  readonly many: false;
+                };
+                readonly volume24h: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 40 };
                   readonly many: false;
                 };
                 readonly websiteUrl: {
@@ -749,6 +805,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 20 };
                 };
               };
+              readonly change24h: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 20 };
+                };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -805,6 +869,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly lastPrice: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
               readonly listingDate: {
                 readonly nullable: true;
                 readonly type: {
@@ -821,12 +893,44 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 500 };
                 };
               };
+              readonly marketExchange: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 20 };
+                };
+              };
+              readonly marketQuote: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 20 };
+                };
+              };
+              readonly marketSymbol: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'sql/varchar@1';
                   readonly typeParams: { readonly length: 120 };
+                };
+              };
+              readonly priceUpdatedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
                 };
               };
               readonly reportCount: {
@@ -861,6 +965,14 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 128 };
                 };
               };
+              readonly volume24h: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 40 };
+                };
+              };
               readonly websiteUrl: {
                 readonly nullable: true;
                 readonly type: {
@@ -876,6 +988,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly category: { readonly column: 'category' };
+                readonly change24h: { readonly column: 'change24h' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly exchangeName: { readonly column: 'exchangeName' };
@@ -886,14 +999,20 @@ type ContractBase = Omit<
                 readonly isFeatured: { readonly column: 'isFeatured' };
                 readonly isFlagged: { readonly column: 'isFlagged' };
                 readonly isVerified: { readonly column: 'isVerified' };
+                readonly lastPrice: { readonly column: 'lastPrice' };
                 readonly listingDate: { readonly column: 'listingDate' };
                 readonly logoUrl: { readonly column: 'logoUrl' };
+                readonly marketExchange: { readonly column: 'marketExchange' };
+                readonly marketQuote: { readonly column: 'marketQuote' };
+                readonly marketSymbol: { readonly column: 'marketSymbol' };
                 readonly name: { readonly column: 'name' };
+                readonly priceUpdatedAt: { readonly column: 'priceUpdatedAt' };
                 readonly reportCount: { readonly column: 'reportCount' };
                 readonly submitterTgId: { readonly column: 'submitterTgId' };
                 readonly tagline: { readonly column: 'tagline' };
                 readonly telegramUrl: { readonly column: 'telegramUrl' };
                 readonly txHash: { readonly column: 'txHash' };
+                readonly volume24h: { readonly column: 'volume24h' };
                 readonly websiteUrl: { readonly column: 'websiteUrl' };
               };
             };

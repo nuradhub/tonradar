@@ -13,10 +13,18 @@ projectsRouter.get("/", async (req, res) => {
   const category = typeof req.query.category === "string" ? req.query.category : undefined;
   const flagged = req.query.flagged === "true";
 
-  let query = db.orm.public.Project.where({ isApproved: true }).where({ isFlagged: flagged });
-  if (category) query = query.where({ category });
+  const all = await db.orm.public.Project
+    .where({ isApproved: true })
+    .where({ isFlagged: flagged })
+    .all();
 
-  const projects = await query.all();
+  const projects = all.filter(
+    (p) =>
+      !category ||
+      p.category === category ||
+      (category === "listing" && Boolean(p.marketExchange))
+  );
+
   projects.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) ||
     b.createdAt.getTime() - a.createdAt.getTime());
 

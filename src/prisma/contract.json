@@ -139,6 +139,16 @@
                   }
                 }
               },
+              "change24h": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -221,6 +231,16 @@
                   "kind": "scalar"
                 }
               },
+              "lastPrice": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
+                }
+              },
               "listingDate": {
                 "nullable": true,
                 "type": {
@@ -241,6 +261,36 @@
                   }
                 }
               },
+              "marketExchange": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
+              "marketQuote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
+              "marketSymbol": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -248,6 +298,16 @@
                   "kind": "scalar",
                   "typeParams": {
                     "length": 120
+                  }
+                }
+              },
+              "priceUpdatedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
                   }
                 }
               },
@@ -295,6 +355,16 @@
                   }
                 }
               },
+              "volume24h": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 40
+                  }
+                }
+              },
               "websiteUrl": {
                 "nullable": true,
                 "type": {
@@ -311,6 +381,9 @@
               "fields": {
                 "category": {
                   "column": "category"
+                },
+                "change24h": {
+                  "column": "change24h"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -342,14 +415,29 @@
                 "isVerified": {
                   "column": "isVerified"
                 },
+                "lastPrice": {
+                  "column": "lastPrice"
+                },
                 "listingDate": {
                   "column": "listingDate"
                 },
                 "logoUrl": {
                   "column": "logoUrl"
                 },
+                "marketExchange": {
+                  "column": "marketExchange"
+                },
+                "marketQuote": {
+                  "column": "marketQuote"
+                },
+                "marketSymbol": {
+                  "column": "marketSymbol"
+                },
                 "name": {
                   "column": "name"
+                },
+                "priceUpdatedAt": {
+                  "column": "priceUpdatedAt"
                 },
                 "reportCount": {
                   "column": "reportCount"
@@ -365,6 +453,9 @@
                 },
                 "txHash": {
                   "column": "txHash"
+                },
+                "volume24h": {
+                  "column": "volume24h"
                 },
                 "websiteUrl": {
                   "column": "websiteUrl"
@@ -546,6 +637,14 @@
                     "length": 20
                   }
                 },
+                "change24h": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -628,6 +727,14 @@
                   },
                   "nullable": false
                 },
+                "lastPrice": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 40
+                  }
+                },
                 "listingDate": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -644,12 +751,44 @@
                     "length": 500
                   }
                 },
+                "marketExchange": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
+                "marketQuote": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
+                "marketSymbol": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 40
+                  }
+                },
                 "name": {
                   "codecId": "sql/varchar@1",
                   "dataType": "pg/varchar",
                   "nullable": false,
                   "typeParams": {
                     "length": 120
+                  }
+                },
+                "priceUpdatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
                   }
                 },
                 "reportCount": {
@@ -688,6 +827,14 @@
                   "nullable": true,
                   "typeParams": {
                     "length": 128
+                  }
+                },
+                "volume24h": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 40
                   }
                 },
                 "websiteUrl": {
@@ -774,7 +921,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6f2a53b90589478505fc1f9eb9656695caf78c04e7c36c1337f768e38af390b5"
+    "storageHash": "40c769335c4e45ee7534948bc0251dcc0a2e636614ab2b4000a6e1cd68672923"
   },
   "execution": {
     "executionHash": "5f18591375046c94bd75d702e2a0a124d8a77bd01605be5fc2dc0dfb42324071",

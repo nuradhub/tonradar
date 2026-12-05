@@ -1,0 +1,422 @@
+[
+  {
+    "id": "column.public.project.change24h",
+    "label": "Add column \"change24h\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "change24h",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"change24h\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "change24h"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"change24h\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"change24h\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"change24h\" character varying(20)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"change24h\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "change24h"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"change24h\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"change24h\" has type \"character varying(20)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "change24h",
+          "character varying(20)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.lastPrice",
+    "label": "Add column \"lastPrice\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "lastPrice",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lastPrice\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "lastPrice"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"lastPrice\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lastPrice\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"lastPrice\" character varying(40)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lastPrice\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "lastPrice"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"lastPrice\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"lastPrice\" has type \"character varying(40)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "lastPrice",
+          "character varying(40)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.marketExchange",
+    "label": "Add column \"marketExchange\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "marketExchange",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"marketExchange\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketExchange"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"marketExchange\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"marketExchange\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"marketExchange\" character varying(20)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"marketExchange\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketExchange"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"marketExchange\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"marketExchange\" has type \"character varying(20)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketExchange",
+          "character varying(20)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.marketQuote",
+    "label": "Add column \"marketQuote\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "marketQuote",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"marketQuote\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketQuote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"marketQuote\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"marketQuote\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"marketQuote\" character varying(20)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"marketQuote\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketQuote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"marketQuote\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"marketQuote\" has type \"character varying(20)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketQuote",
+          "character varying(20)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.marketSymbol",
+    "label": "Add column \"marketSymbol\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "marketSymbol",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"marketSymbol\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketSymbol"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"marketSymbol\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"marketSymbol\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"marketSymbol\" character varying(40)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"marketSymbol\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketSymbol"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"marketSymbol\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"marketSymbol\" has type \"character varying(40)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "marketSymbol",
+          "character varying(40)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.priceUpdatedAt",
+    "label": "Add column \"priceUpdatedAt\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "priceUpdatedAt",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"priceUpdatedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "priceUpdatedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"priceUpdatedAt\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"priceUpdatedAt\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"priceUpdatedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"priceUpdatedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "priceUpdatedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"priceUpdatedAt\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"priceUpdatedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "priceUpdatedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.project.volume24h",
+    "label": "Add column \"volume24h\" to \"project\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "volume24h",
+        "table": "project"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"volume24h\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "volume24h"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"volume24h\" on \"project\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"volume24h\"",
+        "sql": "ALTER TABLE \"public\".\"project\" ADD COLUMN \"volume24h\" character varying(40)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"volume24h\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "volume24h"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"volume24h\" on \"project\""
+        }
+      },
+      {
+        "description": "verify column \"volume24h\" has type \"character varying(40)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "project",
+          "volume24h",
+          "character varying(40)"
+        ]
+      }
+    ]
+  }
+]

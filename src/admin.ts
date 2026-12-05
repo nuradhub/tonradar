@@ -3,10 +3,13 @@ import { db } from "./prisma/db";
 import { env } from "./env";
 import { approveProject, rejectProject } from "./services/projects";
 import { esc, cmd } from "./lib/html";
+import { EXCHANGES } from "./detector/exchanges";
+import { refreshPrices } from "./detector/prices";
 
 const admins = env.ADMIN_TG_IDS.split(",").map((s) => s.trim()).filter(Boolean);
 const isAdmin = (id?: number) => id !== undefined && admins.includes(String(id));
 const PAGE_SIZE = 10;
+const CATEGORIES = ["airdrop", "listing", "game", "defi"];
 
 bot.command("pending", async (ctx) => {
   if (!isAdmin(ctx.from?.id)) return;
@@ -32,6 +35,10 @@ bot.command("approve", async (ctx) => {
 
   const result = await approveProject(id);
   if (!result.ok) return ctx.reply(`Not approved: ${result.reason}`);
+
+  // fill in the price straight away for exchange-listed coins
+  refreshPrices().catch(console.error);
+
   await ctx.reply(
     result.posted
       ? "✅ Approved and posted to the channel."
@@ -69,10 +76,16 @@ bot.command("newpairs", async (ctx) => {
   );
 });
 
+// pairs saved per exchange
 bot.command("pairs", async (ctx) => {
   if (!isAdmin(ctx.from?.id)) return;
-  const n = (await db.orm.public.ExchangePair.where({ exchange: "bybit" }).all()).length;
-  await ctx.reply(`Bybit pairs saved: ${n}`);
+
+  const all = await db.orm.public.ExchangePair.all();
+  const counts = new Map<string, number>();
+  for (const p of all) counts.set(p.exchange, (counts.get(p.exchange) ?? 0) + 1);
+
+  if (counts.size === 0) return ctx.reply("No pairs saved yet.");
+  await ctx.reply([...counts].map(([ex, n]) => `${ex}: ${n} pairs`).join("\n"));
 });
 
 bot.command("dismiss", async (ctx) => {
@@ -91,22 +104,46 @@ bot.command("listcoin", async (ctx) => {
   const pair = await db.orm.public.ExchangePair.where({ id }).first();
   if (!pair) return ctx.reply("Not found.");
 
-  const exchangeName = pair.exchange.charAt(0).toUpperCase() + pair.exchange.slice(1);
+  const exchange = EXCHANGES[pair.exchange];
+  const exchangeName = exchange?.name ?? pair.exchange;
+  const tradeUrl = exchange
+    ? exchange.tradeUrl({ symbol: pair.symbol, baseCoin: pair.baseCoin, quoteCoin: pair.quoteCoin })
+    : "https://t.me/";
+
   const project = await db.orm.public.Project.create({
     name: pair.baseCoin,
-    tagline: `Now trading on ${exchangeName} as ${pair.symbol}`,
+    tagline: `Spot pair ${pair.symbol} on ${exchangeName}`,
     category: "listing",
     exchangeName,
-    telegramUrl: `https://www.bybit.com/en/trade/spot/${pair.baseCoin}/${pair.quoteCoin}`,
+    marketExchange: pair.exchange,
+    marketSymbol: pair.symbol,
+    marketQuote: pair.quoteCoin,
+    telegramUrl: tradeUrl, // for exchange-listed coins this is the trade page
     isApproved: false,
   });
   await db.orm.public.ExchangePair.where({ id }).update({ reviewed: true });
 
   await ctx.reply(
-    `Draft created: <b>${esc(project.name)}</b>\nCheck it, then:\n` +
-      `${cmd(`/approve ${project.id}`)}\n${cmd(`/reject ${project.id}`)}`,
-    { parse_mode: "HTML" }
+    `Draft created: <b>${esc(project.name)}</b> (${esc(exchangeName)})\n\n` +
+      `Set its category if it isn't a plain listing:\n` +
+      `${cmd(`/setcat ${project.id} game`)}\n${cmd(`/setcat ${project.id} defi`)}\n\n` +
+      `Then:\n${cmd(`/approve ${project.id}`)}\n${cmd(`/reject ${project.id}`)}`,
+    { parse_mode: "HTML", link_preview_options: { is_disabled: true } }
   );
+});
+
+bot.command("setcat", async (ctx) => {
+  if (!isAdmin(ctx.from?.id)) return;
+  const [id, category] = (ctx.match ?? "").trim().split(/\s+/);
+  if (!id || !CATEGORIES.includes(category ?? "")) {
+    return ctx.reply("Usage: /setcat <id> <airdrop|listing|game|defi>");
+  }
+
+  const p = await db.orm.public.Project.where({ id }).first();
+  if (!p) return ctx.reply("Not found.");
+
+  await db.orm.public.Project.where({ id }).update({ category });
+  await ctx.reply(`Category set to ${category}.`);
 });
 
 bot.command("find", async (ctx) => {
@@ -205,7 +242,6 @@ bot.command("listpairs", async (ctx) => {
   const slice = coins.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   if (slice.length === 0) return ctx.reply(`Only ${pages} pages.`);
 
-<<<<<<< HEAD
   const lines = slice.map(
     (c) =>
       `<b>${esc(c.pair.baseCoin)}</b> (${esc([...c.exchanges].join(", "))})\n` +
@@ -223,12 +259,3 @@ bot.command("listpairs", async (ctx) => {
     parse_mode: "HTML",
   });
 });
-=======
-  const lines = slice.map((c) => `${c.pair.baseCoin} (${[...c.exchanges].join(", ")})\n/listcoin ${c.pair.id}`);
-  const footer = term
-    ? coins.length > PAGE_SIZE ? "\n\nMore matches exist. Use a longer search word." : ""
-    : page < pages ? `\n\nNext: /listpairs ${page + 1}` : "";
-
-  await ctx.reply(`${coins.length} coins, page ${page}/${pages}\n\n${lines.join("\n\n")}${footer}`);
-});
->>>>>>> 346384d3245d5acc17d1112b8e974f4d9b7af814
