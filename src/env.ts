@@ -15,5 +15,6 @@ export const env = z
     EXCHANGES: z.string().default("bybit"),
     BINANCE_BASE_URL: z.string().url().default("https://data-api.binance.vision"),
     OKX_BASE_URL: z.string().url().default("https://www.okx.com"),
+    COINGECKO_API_KEY: z.string().default("")
   })
   .parse(process.env);

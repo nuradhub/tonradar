@@ -1,10 +1,21 @@
+import type { Context } from "grammy";
 import { bot } from "./bot";
 import { db } from "./prisma/db";
 import { env } from "./env";
 import { approveProject, rejectProject } from "./services/projects";
 import { esc, cmd } from "./lib/html";
-import { EXCHANGES } from "./detector/exchanges";
+import { marketText } from "./lib/format";
+import { EXCHANGES, getTicker } from "./detector/exchanges";
 import { refreshPrices } from "./detector/prices";
+import {
+  findCoins,
+  getCoin,
+  shorten,
+  makeTagline,
+  suggestCategory,
+  type CgDetails,
+  type CgMatch,
+} from "./services/coingecko";
 
 const admins = env.ADMIN_TG_IDS.split(",").map((s) => s.trim()).filter(Boolean);
 const isAdmin = (id?: number) => id !== undefined && admins.includes(String(id));
@@ -69,7 +80,7 @@ bot.command("newpairs", async (ctx) => {
       .map(
         (r) =>
           `<b>${esc(r.baseCoin)}</b> (${esc(r.symbol)} on ${esc(r.exchange)})\n` +
-          `${cmd(`/listcoin ${r.id}`)}\n${cmd(`/dismiss ${r.id}`)}`
+          `${cmd(`/coin ${r.id}`)}\n${cmd(`/dismiss ${r.id}`)}`
       )
       .join("\n\n"),
     { parse_mode: "HTML" }
@@ -96,13 +107,96 @@ bot.command("dismiss", async (ctx) => {
   await ctx.reply("Dismissed.");
 });
 
-bot.command("listcoin", async (ctx) => {
+// ------------------------------------------------------------------ inspect
+// Shows what a coin is BEFORE you draft it: exchange data plus up to 3 CoinGecko matches.
+async function inspectPair(ctx: Context, pairId: string) {
+  const pair = await db.orm.public.ExchangePair.where({ id: pairId }).first();
+  if (!pair) return ctx.reply("Not found.");
+
+  const sameCoin = await db.orm.public.ExchangePair.where({ baseCoin: pair.baseCoin }).all();
+  const onExchanges = [...new Set(sameCoin.map((p) => p.exchange))];
+
+  const lines: string[] = [`<b>${esc(pair.baseCoin)}</b> on ${esc(onExchanges.join(", "))}`];
+  if (pair.isNewCoin) lines.push(`🆕 Detected as new on ${esc(pair.exchange)}`);
+
+  const ticker = await getTicker(pair.exchange, pair.symbol);
+  if (ticker) lines.push(esc(marketText(ticker, pair.quoteCoin)));
+
+  let matches: CgMatch[] = [];
+  try {
+    matches = await findCoins(pair.baseCoin);
+  } catch (err) {
+    lines.push(`⚠️ CoinGecko lookup failed: ${esc((err as Error).message)}`);
+  }
+
+  if (matches.length === 0) {
+    lines.push(
+      "",
+      "No CoinGecko match. It may be very new or unlisted, so check it yourself before listing."
+    );
+  }
+
+  for (const [i, m] of matches.entries()) {
+    let d: CgDetails;
+    try {
+      d = await getCoin(m.id);
+    } catch (err) {
+      lines.push("", `${i + 1}. ${esc(m.name)}: details failed (${esc((err as Error).message)})`);
+      continue;
+    }
+
+    lines.push(
+      "",
+      `${i + 1}. <b>${esc(d.name)}</b> (${d.rank ? `rank #${d.rank}` : "unranked"})`,
+      `Categories: ${esc(d.categories.slice(0, 4).join(", ") || "none listed")}`,
+      esc(shorten(d.description, 220) || "No description."),
+      ...(d.website ? [esc(d.website)] : []),
+      `Suggested category: ${suggestCategory(d.categories)}`,
+      cmd(`/listcoin ${pair.id} ${d.id}`)
+    );
+  }
+
+  lines.push("", "Not any of these? List it as a plain listing:", cmd(`/listcoin ${pair.id} none`));
+
+  await ctx.reply(lines.join("\n"), {
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
+  });
+}
+
+bot.command("coin", async (ctx) => {
   if (!isAdmin(ctx.from?.id)) return;
   const id = (ctx.match ?? "").trim();
-  if (!id) return ctx.reply("Usage: /listcoin <id>");
+  if (!id) return ctx.reply("Usage: /coin <id>");
+  await inspectPair(ctx, id);
+});
 
-  const pair = await db.orm.public.ExchangePair.where({ id }).first();
+// ------------------------------------------------------------------ listcoin
+// /listcoin <pair id>                  -> shows the inspect view
+// /listcoin <pair id> <coingecko id>   -> drafts it with description, website, logo, category
+// /listcoin <pair id> none             -> drafts it as a plain listing
+bot.command("listcoin", async (ctx) => {
+  if (!isAdmin(ctx.from?.id)) return;
+  const [pairId, cgId] = (ctx.match ?? "").trim().split(/\s+/);
+  if (!pairId) return ctx.reply("Usage: /listcoin <id> <coingecko id | none>");
+  if (!cgId) return inspectPair(ctx, pairId);
+
+  const pair = await db.orm.public.ExchangePair.where({ id: pairId }).first();
   if (!pair) return ctx.reply("Not found.");
+
+  const existing = (await db.orm.public.Project.all()).find(
+    (p) => p.marketExchange === pair.exchange && p.marketSymbol === pair.symbol
+  );
+  if (existing) return ctx.reply("This pair already has a project (pending or live).");
+
+  let details: CgDetails | null = null;
+  if (cgId !== "none") {
+    try {
+      details = await getCoin(cgId);
+    } catch (err) {
+      return ctx.reply(`CoinGecko lookup failed: ${(err as Error).message}`);
+    }
+  }
 
   const exchange = EXCHANGES[pair.exchange];
   const exchangeName = exchange?.name ?? pair.exchange;
@@ -110,23 +204,33 @@ bot.command("listcoin", async (ctx) => {
     ? exchange.tradeUrl({ symbol: pair.symbol, baseCoin: pair.baseCoin, quoteCoin: pair.quoteCoin })
     : "https://t.me/";
 
+  const fallbackTagline = `Spot pair ${pair.symbol} on ${exchangeName}`;
+  const category = details ? suggestCategory(details.categories) : "listing";
+
   const project = await db.orm.public.Project.create({
-    name: pair.baseCoin,
-    tagline: `Spot pair ${pair.symbol} on ${exchangeName}`,
-    category: "listing",
+    name: (details?.name ?? pair.baseCoin).slice(0, 120),
+    tagline: details ? makeTagline(details.description, fallbackTagline) : fallbackTagline,
+    category,
     exchangeName,
     marketExchange: pair.exchange,
     marketSymbol: pair.symbol,
     marketQuote: pair.quoteCoin,
     telegramUrl: tradeUrl, // for exchange-listed coins this is the trade page
     isApproved: false,
+    ...(details?.description ? { description: shorten(details.description, 1500) } : {}),
+    ...(details?.website ? { websiteUrl: details.website } : {}),
+    ...(details?.logoUrl ? { logoUrl: details.logoUrl } : {}),
   });
-  await db.orm.public.ExchangePair.where({ id }).update({ reviewed: true });
+  await db.orm.public.ExchangePair.where({ id: pairId }).update({ reviewed: true });
+
+  const otherCategories = CATEGORIES.filter((c) => c !== category).map(
+    (c) => cmd(`/setcat ${project.id} ${c}`)
+  );
 
   await ctx.reply(
-    `Draft created: <b>${esc(project.name)}</b> (${esc(exchangeName)})\n\n` +
-      `Set its category if it isn't a plain listing:\n` +
-      `${cmd(`/setcat ${project.id} game`)}\n${cmd(`/setcat ${project.id} defi`)}\n\n` +
+    `Draft created: <b>${esc(project.name)}</b> (${esc(exchangeName)})\n` +
+      `Category: <b>${category}</b>${details ? " (suggested from CoinGecko)" : ""}\n\n` +
+      `Change the category if it's wrong:\n${otherCategories.join("\n")}\n\n` +
       `Then:\n${cmd(`/approve ${project.id}`)}\n${cmd(`/reject ${project.id}`)}`,
     { parse_mode: "HTML", link_preview_options: { is_disabled: true } }
   );
@@ -208,54 +312,82 @@ bot.command("unverify", async (ctx) => {
   await ctx.reply("Verification removed.");
 });
 
+// ----------------------------------------------------------------- listpairs
+// /listpairs                  all exchanges, page 1
+// /listpairs 2                page 2
+// /listpairs binance          only coins on Binance
+// /listpairs okx ton          coins on OKX with "ton" in the name
+// /listpairs binance ton 2    page 2 of that search
 bot.command("listpairs", async (ctx) => {
   if (!isAdmin(ctx.from?.id)) return;
 
-  const arg = (ctx.match ?? "").trim();
-  const isPage = /^\d+$/.test(arg);
-  const page = isPage ? Math.max(1, Number(arg)) : 1;
-  const term = isPage ? "" : arg.toLowerCase();
+  const tokens = (ctx.match ?? "").trim().split(/\s+/).filter(Boolean);
+  const exchangeFilter =
+    tokens[0] && EXCHANGES[tokens[0].toLowerCase()] ? tokens.shift()!.toLowerCase() : null;
+
+  const last = tokens[tokens.length - 1];
+  const hasPage = last !== undefined && /^\d+$/.test(last);
+  const page = hasPage ? Math.max(1, Number(last)) : 1;
+  const term = (hasPage ? tokens.slice(0, -1) : tokens).join(" ").toLowerCase();
 
   const pairs = await db.orm.public.ExchangePair.all();
   const projects = await db.orm.public.Project.all();
-  const listed = new Set(projects.map((p) => p.name.toLowerCase()));
 
-  // one entry per coin, preferring its USDT pair, remembering every exchange it trades on
-  const byCoin = new Map<string, { pair: (typeof pairs)[number]; exchanges: Set<string> }>();
+  // coins that already have a draft or live project
+  const projectKeys = new Set(
+    projects.filter((p) => p.marketExchange && p.marketSymbol).map((p) => `${p.marketExchange}:${p.marketSymbol}`)
+  );
+  const listedBases = new Set<string>();
+  for (const p of pairs) if (projectKeys.has(`${p.exchange}:${p.symbol}`)) listedBases.add(p.baseCoin);
+  const listedNames = new Set(projects.map((p) => p.name.toLowerCase()));
+
+  // every exchange each coin trades on, shown on its line
+  const exchangesByCoin = new Map<string, Set<string>>();
   for (const p of pairs) {
-    if (listed.has(p.baseCoin.toLowerCase())) continue;
-    if (term && !p.baseCoin.toLowerCase().includes(term)) continue;
-
-    const entry = byCoin.get(p.baseCoin);
-    if (!entry) {
-      byCoin.set(p.baseCoin, { pair: p, exchanges: new Set([p.exchange]) });
-    } else {
-      entry.exchanges.add(p.exchange);
-      if (p.quoteCoin === "USDT" && entry.pair.quoteCoin !== "USDT") entry.pair = p;
-    }
+    const set = exchangesByCoin.get(p.baseCoin) ?? new Set<string>();
+    set.add(p.exchange);
+    exchangesByCoin.set(p.baseCoin, set);
   }
 
-  const coins = [...byCoin.values()].sort((a, b) => a.pair.baseCoin.localeCompare(b.pair.baseCoin));
+  // one representative pair per coin, preferring its USDT pair
+  const byCoin = new Map<string, (typeof pairs)[number]>();
+  for (const p of pairs) {
+    if (exchangeFilter && p.exchange !== exchangeFilter) continue;
+    if (listedBases.has(p.baseCoin) || listedNames.has(p.baseCoin.toLowerCase())) continue;
+    if (term && !p.baseCoin.toLowerCase().includes(term)) continue;
+
+    const current = byCoin.get(p.baseCoin);
+    if (!current || (p.quoteCoin === "USDT" && current.quoteCoin !== "USDT")) byCoin.set(p.baseCoin, p);
+  }
+
+  const coins = [...byCoin.values()].sort((a, b) => a.baseCoin.localeCompare(b.baseCoin));
   if (coins.length === 0) return ctx.reply("Nothing found.");
 
   const pages = Math.ceil(coins.length / PAGE_SIZE);
   const slice = coins.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   if (slice.length === 0) return ctx.reply(`Only ${pages} pages.`);
 
-  const lines = slice.map(
-    (c) =>
-      `<b>${esc(c.pair.baseCoin)}</b> (${esc([...c.exchanges].join(", "))})\n` +
-      `${cmd(`/listcoin ${c.pair.id}`)}`
-  );
-  const footer = term
-    ? coins.length > PAGE_SIZE
-      ? "\n\nMore matches exist. Use a longer search word."
-      : ""
-    : page < pages
-      ? `\n\nNext: ${cmd(`/listpairs ${page + 1}`)}`
-      : "";
+  // fetch each needed exchange's prices once, then read from the cache
+  await Promise.all([...new Set(slice.map((p) => p.exchange))].map((id) => getTicker(id, "")));
 
-  await ctx.reply(`${coins.length} coins, page ${page}/${pages}\n\n${lines.join("\n\n")}${footer}`, {
+  const lines: string[] = [];
+  for (const p of slice) {
+    const t = await getTicker(p.exchange, p.symbol);
+    lines.push(
+      `<b>${esc(p.baseCoin)}</b> (${esc([...(exchangesByCoin.get(p.baseCoin) ?? [])].join(", "))})\n` +
+        (t ? `${esc(marketText(t, p.quoteCoin))}\n` : "") +
+        cmd(`/coin ${p.id}`)
+    );
+  }
+
+  const nextCommand = `/listpairs ${[exchangeFilter, term, String(page + 1)].filter(Boolean).join(" ")}`;
+  const header =
+    `${coins.length} coins${exchangeFilter ? ` on ${exchangeFilter}` : ""}, page ${page}/${pages}\n` +
+    `Filter: /listpairs ${Object.keys(EXCHANGES).join(" | ")}`;
+  const footer = page < pages ? `\n\nNext: ${cmd(nextCommand)}` : "";
+
+  await ctx.reply(`${header}\n\n${lines.join("\n\n")}${footer}`, {
     parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
   });
 });

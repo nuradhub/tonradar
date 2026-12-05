@@ -15,8 +15,8 @@ export type Ticker = {
 };
 
 export type Exchange = {
-  id: string; 
-  name: string; 
+  id: string;
+  name: string;
   tradeUrl(p: { symbol: string; baseCoin: string; quoteCoin: string }): string;
   fetchPairs(): Promise<PairInfo[]>;
   fetchTickers(): Promise<Map<string, Ticker>>;
@@ -33,6 +33,7 @@ const num = (v: unknown): number | null => {
   return v !== "" && v !== null && v !== undefined && Number.isFinite(n) ? n : null;
 };
 
+// ---------------------------------------------------------------- Bybit
 const bybit: Exchange = {
   id: "bybit",
   name: "Bybit",
@@ -67,6 +68,8 @@ const bybit: Exchange = {
   },
 };
 
+// -------------------------------------------------------------- Binance
+// Default base URL is Binance's market-data-only host, which needs no API key.
 const binance: Exchange = {
   id: "binance",
   name: "Binance",
@@ -97,6 +100,7 @@ const binance: Exchange = {
   },
 };
 
+// ------------------------------------------------------------------ OKX
 const okx: Exchange = {
   id: "okx",
   name: "OKX",
@@ -136,7 +140,8 @@ const okx: Exchange = {
   },
 };
 
-
+// ------------------------------------------------------------- registry
+// To add another exchange later: write one more object like the ones above and add it here.
 export const EXCHANGES: Record<string, Exchange> = { bybit, binance, okx };
 
 export function enabledExchanges(): Exchange[] {
@@ -144,4 +149,25 @@ export function enabledExchanges(): Exchange[] {
     .map((s) => s.trim().toLowerCase())
     .filter((id) => EXCHANGES[id])
     .map((id) => EXCHANGES[id]);
+}
+
+// ------------------------------------------------- cached single-pair lookup
+// Used by the admin commands so a busy chat does not hammer the exchange APIs.
+const tickerCache = new Map<string, { at: number; data: Map<string, Ticker> }>();
+
+export async function getTicker(exchangeId: string, symbol: string): Promise<Ticker | null> {
+  const exchange = EXCHANGES[exchangeId];
+  if (!exchange) return null;
+
+  let hit = tickerCache.get(exchangeId);
+  if (!hit || Date.now() - hit.at > 120_000) {
+    try {
+      hit = { at: Date.now(), data: await exchange.fetchTickers() };
+      tickerCache.set(exchangeId, hit);
+    } catch (err) {
+      console.error(`[tickers] ${exchangeId} failed:`, err);
+      return null;
+    }
+  }
+  return hit.data.get(symbol) ?? null;
 }
